@@ -25,6 +25,7 @@ import sys
 import tempfile
 import time
 from typing import Dict
+from urllib.parse import quote
 
 import torch
 from monai.apps import download_url
@@ -398,6 +399,13 @@ def get_bundle_models(app_dir, conf, conf_key="models"):
 
 def path_to_uri(path) -> str:
     return pathlib.Path(path).absolute().as_uri()
+
+
+def path_to_sqlite_uri(path) -> str:
+    # MLflow 3.13+ dropped the filesystem (file store) tracking backend, so a local tracking URI
+    # has to be SQLite. A forward-slash (POSIX) path keeps the URI valid on Windows too, and
+    # URI-special characters are percent-encoded so SQLAlchemy does not misparse them.
+    return f"sqlite:///{quote(pathlib.Path(path).absolute().as_posix(), safe='/:')}"
 
 
 def handle_torch_linalg_multithread(req):
